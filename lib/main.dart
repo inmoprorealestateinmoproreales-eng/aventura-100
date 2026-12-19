@@ -26,7 +26,7 @@ class _GameState extends State<Game> with SingleTickerProviderStateMixin {
 
   String monsterName(int l) => l == 100 ? 'REY MONSTRUO FINAL' :
     '${names1[(l - 1) % 10]} ${names2[((l - 1) ~/ 10) % 10]}';
-  Color monsterColor(int l) => HSLColor.fromAHSL(1, (l * 47) % 360, .75, .45).toColor();
+  Color monsterColor(int l) => HSLColor.fromAHSL(1, ((l * 47) % 360).toDouble(), .75, .45).toColor();
 
   @override void initState() { super.initState();
     tick = AnimationController(vsync: this, duration: const Duration(days: 1))
@@ -60,14 +60,14 @@ class _GameState extends State<Game> with SingleTickerProviderStateMixin {
       plats.add(Plat(x, y.toDouble(), w));
       final n = 3 + r.nextInt(4);
       for (int i = 0; i < n; i++)
-        coinList.add(Coin(x + 35 + i * (w - 70) / max(1, n - 1), y - 55 - (i % 2) * 28, r.nextInt(9) == 0));
+        coinList.add(Coin(x + 35 + i * (w - 70) / max(1, n - 1), y - 55.0 - (i % 2) * 28, r.nextInt(9) == 0));
       if (r.nextDouble() < .45 + l / 220 && w > 230) {
         final boss = l % 10 == 0;
-        enemies.add(Enemy(x + w / 2, y, x + 25, x + w - 25,
-          45 + l * 1.1 + r.nextDouble() * 35, boss ? 54 : 34 + (l % 5) * 3));
+        enemies.add(Enemy(x + w / 2, y.toDouble(), x + 25, x + w - 25,
+          45 + l * 1.1 + r.nextDouble() * 35, boss ? 54.0 : 34.0 + (l % 5) * 3));
       }
       if (r.nextDouble() < .55)
-        plats.add(Plat(x + 40 + r.nextDouble() * (w - 160), y - 115, 105));
+        plats.add(Plat(x + 40 + r.nextDouble() * (w - 160), y - 115.0, 105));
       x += w;
     }
     plats.add(Plat(worldW - 330, 430, 330));
@@ -80,7 +80,7 @@ class _GameState extends State<Game> with SingleTickerProviderStateMixin {
     if (invuln > 0) invuln--;
     if (left) px -= 275 * dt;
     if (right) px += 275 * dt;
-    px = px.clamp(0, worldW - 40);
+    px = px.clamp(0, worldW - 40).toDouble();
     final oldBottom = py + 46;
     vy += 1850 * dt; py += vy * dt; ground = false;
     for (final p in plats) {
@@ -104,14 +104,14 @@ class _GameState extends State<Game> with SingleTickerProviderStateMixin {
     }
     if (px > worldW - 190) win();
     final screenW = MediaQuery.of(context).size.width;
-    cam = (px - screenW * .38).clamp(0, max(0, worldW - screenW));
+    cam = (px - screenW * .38).clamp(0, max(0.0, worldW - screenW)).toDouble();
     setState(() {});
   }
 
   void damage(bool fell) { hurt = true; lives--; invuln = 90;
     if (lives <= 0) { level = null; }
-    else if (fell) { px = max(60, px - 260); py = 180; vy = 0; }
-    else { vy = -430; px = max(0, px - 70); }
+    else if (fell) { px = max(60.0, px - 260); py = 180; vy = 0; }
+    else { vy = -430; px = max(0.0, px - 70); }
   }
 
   void win() { won = true; final l = level!;
@@ -196,10 +196,10 @@ class _GameState extends State<Game> with SingleTickerProviderStateMixin {
 class Painter extends CustomPainter { final _GameState g; Painter(this.g);
   @override void paint(Canvas c, Size s) {
     final l = g.level!;
-    c.drawRect(Offset.zero & s, Paint()..color = HSLColor.fromAHSL(1, (200 + l * 3) % 360, .65, .72).toColor());
+    c.drawRect(Offset.zero & s, Paint()..color = HSLColor.fromAHSL(1, ((200 + l * 3) % 360).toDouble(), .65, .72).toColor());
     final hill = Paint()..color = Colors.green.shade300;
     for (int i = 0; i < 8; i++)
-      c.drawCircle(Offset(i * 220 - (g.cam * .3) % 220, 470), 130, hill);
+      c.drawCircle(Offset(i * 220.0 - (g.cam * .3) % 220, 470), 130, hill);
     c.save(); c.translate(-g.cam, 0);
     for (final p in g.plats) {
       c.drawRect(Rect.fromLTWH(p.x, p.y, p.w, 90), Paint()..color = Colors.brown.shade600);
