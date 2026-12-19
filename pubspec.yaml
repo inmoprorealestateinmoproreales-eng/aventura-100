@@ -10,3 +10,7 @@ dependencies:
   shared_preferences: ^2.3.2
 flutter:
   uses-material-design: true
+  assets:
+    - assets/heroe.png
+    - assets/heroe_ataque.png
+    - assets/monstruo.png
