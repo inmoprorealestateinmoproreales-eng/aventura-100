@@ -1,0 +1,27 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Preparar proyecto
+        run: |
+          cp pubspec.yaml /tmp/pubspec.yaml
+          cp -r lib /tmp/lib_backup
+          flutter create . --project-name aventura_100 --org com.example
+          cp /tmp/pubspec.yaml pubspec.yaml
+          rm -rf lib
+          cp -r /tmp/lib_backup lib
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aventura-100-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
